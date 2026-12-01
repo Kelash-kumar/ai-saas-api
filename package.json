@@ -26,7 +26,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "check": "npm run security:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
     "db:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-postgres.ps1",
     "db:create": "ts-node scripts/database.ts create",
     "db:migrate": "ts-node scripts/database.ts migrate",
@@ -46,7 +46,8 @@
     "auth:recovery-preview": "ts-node scripts/recovery-preview.ts",
     "authorization:bootstrap": "ts-node scripts/authorization.ts bootstrap",
     "authorization:grant": "ts-node scripts/authorization.ts grant",
-    "db:seed": "ts-node scripts/seed.ts"
+    "db:seed": "ts-node scripts/seed.ts",
+    "security:check": "node scripts/check-project-security.mjs && node --test scripts/check-project-security.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.11",
