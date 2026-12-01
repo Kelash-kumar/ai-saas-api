@@ -70,6 +70,13 @@ describe('Foundation HTTP contract', () => {
     const response = await api().post('/api/v1/fixture').send({ name: 'Ada' }).expect(201);
     expect(response.body).toEqual({ success: true, data: { name: 'Ada' } });
   });
+  it.each(['/api/v1/fixture', '/api/v1/fixture/error', '/api/v1/authorization/me'])(
+    'prevents caching for all API responses, including errors: %s',
+    async (path) => {
+      const response = await api().get(path);
+      expect(response.headers['cache-control']).toBe('no-store');
+    },
+  );
   it('rejects unknown input fields and excludes submitted values from errors', async () => {
     const response = await api()
       .post('/api/v1/fixture')

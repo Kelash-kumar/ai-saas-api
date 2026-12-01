@@ -20,11 +20,15 @@ import type { AiProviderId } from '../../../contracts/ai-providers';
 )
 @Check('ck_ai_model_default', 'NOT is_default OR enabled')
 @Check('ck_ai_model_cost', "cost_tier IN ('economy','standard','premium')")
+@Check(
+  'ai_models_credit_rates_check',
+  "jsonb_typeof(credit_rates)='object' AND credit_rates ?& ARRAY['input','output'] AND (credit_rates->>'input')::numeric BETWEEN 0 AND 1000000000 AND (credit_rates->>'output')::numeric BETWEEN 0 AND 1000000000 AND (credit_rates->>'input')::numeric=trunc((credit_rates->>'input')::numeric) AND (credit_rates->>'output')::numeric=trunc((credit_rates->>'output')::numeric)",
+)
 export class AiModelEntity {
   @Column({
     name: 'credit_rates',
     type: 'jsonb',
-    default: () => `'{"input":1000,"output":4000}'::jsonb`,
+    default: { input: 1000, output: 4000 },
   })
   creditRates!: { input: number; output: number };
   @PrimaryColumn({ type: 'varchar', length: 128 }) key!: string;

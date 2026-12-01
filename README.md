@@ -68,6 +68,17 @@ There is no default administrator. Register and verify the intended account firs
 
 ## Validation and operations
 
+Dependency install scripts are disabled by the repository's `.npmrc`. Use `npm ci`
+to install the exact lockfile; explicit application commands such as `npm run build`
+still run. Review any required native-package install script before explicitly
+enabling it for that package. Keep `.env` and `.local` out of Git.
+
+The December 2026 security cleanup removed the unauthorized `init` startup hook
+and updated `cross-spawn` to 7.1.2 for
+[GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+Dependency audits and source scans do not establish whether previously executed
+malware accessed credentials; affected secrets require separate rotation.
+
 ```powershell
 npm run check:all
 npm run db:status

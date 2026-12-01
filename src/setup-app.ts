@@ -18,17 +18,8 @@ export function setupApp(app: NestExpressApplication): void {
   app.use((request: Request, response: Response, next: NextFunction) => {
     request.id = randomUUID();
     response.setHeader('X-Request-Id', request.id);
-    if (
-      [
-        '/api/v1/auth',
-        '/api/v1/users',
-        '/api/v1/companies',
-        '/api/v1/crm',
-        '/api/v1/workspaces',
-        '/api/v1/public-chat',
-      ].some((prefix) => request.path.startsWith(prefix))
-    )
-      response.setHeader('Cache-Control', 'no-store');
+    // Keep account, authorization, model and usage responses out of shared caches.
+    response.setHeader('Cache-Control', 'no-store');
     next();
   });
   app.use(helmet());
