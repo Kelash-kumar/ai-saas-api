@@ -13,7 +13,9 @@ export type SecurityEvent =
   | 'password.changed'
   | 'account.deactivated'
   | 'account.activated'
-  | 'authorization.changed';
+  | 'authorization.changed'
+  | 'ai_provider.changed'
+  | 'ai_provider.tested';
 
 @Injectable()
 export class AppLogger {
@@ -43,7 +45,7 @@ export class AppLogger {
     );
   }
 
-  security(event: SecurityEvent, actorId?: string): void {
-    this.logger.info({ event, actorId }, 'Security event');
+  security(event: SecurityEvent, actorId?: string, context?: { provider: string }): void {
+    this.logger.info({ event, actorId, ...context }, 'Security event');
   }
 }

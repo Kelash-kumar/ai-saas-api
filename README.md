@@ -4,6 +4,10 @@ User and company CRUD is also implemented in NestJS. See the [management guide](
 
 The NestJS backend for the AI SaaS platform. Dynamic chatbot integration is planned. **Phases 1–5 are implemented:** infrastructure, PostgreSQL persistence, authentication/recovery, lifecycle/mail delivery, dynamic RBAC and scoped administrative management. Phase 6 operational hardening remains.
 
+The [AI chatbot SaaS development plan](docs/AI-CHATBOT-SAAS-DEVELOPMENT-PLAN.md) defines the next product modules, minimal schema, customer flows, APIs and release gates across the backend and dashboard.
+
+[M0 development foundations](docs/M0-DEVELOPMENT.md) documents the shared chat protocol, provider ports, validation, synthetic fixtures and local verification commands.
+
 Start with the [complete working guide](docs/WORKING-GUIDE.md). Import the [Postman collection](postman/NestJS-Auth-Foundation.postman_collection.json) and optional [Local environment](postman/Local.postman_environment.json) for the full API walkthrough.
 
 ## Run locally

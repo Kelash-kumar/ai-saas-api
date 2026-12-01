@@ -1,0 +1,27 @@
+{
+  "version": "retrieval-v1",
+  "description": "Synthetic retrieval fixtures. Expected source and page references are ground truth; generated-answer quality is evaluated separately when generation is introduced.",
+  "targets": { "sourceRecallAt6": 1, "citationAccuracy": 1, "unrelatedEmptyRate": 1 },
+  "sources": [
+    { "key": "refunds", "title": "Refund FAQ", "kind": "text", "pages": [{ "page": 1, "text": "Question: Can I request a refund?\nAnswer: Refund requests must reach our support team within 14 days of purchase. Refunds are returned to the original payment method." }] },
+    { "key": "codes", "title": "CedarDesk product reference", "kind": "text", "pages": [{ "page": 1, "text": "Product code CD-204 identifies the CedarDesk desk controller. Error E-417 means the controller is offline. Reconnect the network cable before restarting." }] },
+    { "key": "plans", "title": "Synthetic plan allowances", "kind": "text", "pages": [{ "page": 1, "text": "Plan | Monthly messages | Chatbots\nStarter | 500 | 1\nGrowth | 5000 | 5\nEnterprise | 25000 | 20\nThese are fictional plan limits for this evaluation." }] },
+    { "key": "guide", "title": "Workspace guide", "kind": "pdf", "pages": [{ "page": 1, "text": "A workspace has exactly one owner. Viewers can read knowledge but cannot edit it. Editors can update knowledge sources." }, { "page": 2, "text": "To install the chatbot widget, copy the embed script from the Publish screen into your website before the closing body tag. The hosted link is available on that screen." }] },
+    { "key": "urdu", "title": "اردو سپورٹ گائیڈ", "kind": "text", "pages": [{ "page": 1, "text": "ہماری سپورٹ ٹیم پیر سے جمعہ صبح نو بجے سے شام پانچ بجے تک دستیاب ہے۔ اردو میں مدد حاصل کرنے کے لیے سپورٹ ٹیم کو پیغام بھیجیں۔" }] }
+  ],
+  "cases": [
+    { "id": "faq", "query": "refund requests", "source": "refunds", "page": 1 },
+    { "id": "natural-question", "query": "Can I request a refund?", "source": "refunds", "page": 1 },
+    { "id": "exact-code", "query": "CD-204", "source": "codes", "page": 1 },
+    { "id": "error-code", "query": "E-417 offline", "source": "codes", "page": 1 },
+    { "id": "table", "query": "Growth monthly messages", "source": "plans", "page": 1 },
+    { "id": "numeric", "query": "25000", "source": "plans", "page": 1 },
+    { "id": "pdf-page-one", "query": "workspace owner", "source": "guide", "page": 1 },
+    { "id": "pdf-page-two", "query": "install chatbot widget", "source": "guide", "page": 2 },
+    { "id": "urdu", "query": "اردو میں مدد", "source": "urdu", "page": 1 },
+    { "id": "urdu-hours", "query": "سپورٹ ٹیم دستیاب", "source": "urdu", "page": 1 },
+    { "id": "unrelated-science", "query": "photosynthesis chlorophyll", "source": null },
+    { "id": "unrelated-travel", "query": "Amsterdam train departures", "source": null },
+    { "id": "unknown-code", "query": "ZXQ-9999", "source": null }
+  ]
+}

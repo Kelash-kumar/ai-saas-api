@@ -5,7 +5,12 @@ import { parse } from 'dotenv';
 const file = '.env';
 let content = readFileSync(existsSync(file) ? file : '.env.example', 'utf8');
 const existing = parse(content);
-for (const key of ['AUTH_JWT_KEY', 'AUTH_CSRF_KEY', 'AUTH_OUTBOX_KEY']) {
+for (const key of [
+  'AUTH_JWT_KEY',
+  'AUTH_CSRF_KEY',
+  'AUTH_OUTBOX_KEY',
+  'AI_PROVIDER_ENCRYPTION_KEY',
+]) {
   if (existing[key]) continue;
   const line = `${key}=${randomBytes(32).toString('base64')}`;
   const pattern = new RegExp(`^${key}=.*$`, 'm');

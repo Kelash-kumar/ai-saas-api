@@ -7,6 +7,10 @@ export interface RequestAuthority extends Authority {
   userId: string;
 }
 export const systemPermissions = [
+  'usage.manage',
+  'ai_providers.manage',
+  'ai_models.read',
+  'ai_models.manage',
   'admin.access',
   'admins.read',
   'admins.create',

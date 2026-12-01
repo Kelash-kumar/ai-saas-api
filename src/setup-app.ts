@@ -1,7 +1,7 @@
 import { VersioningType } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { json, urlencoded } from 'express';
+import { json, urlencoded, raw } from 'express';
 import helmet from 'helmet';
 import { randomUUID } from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
@@ -19,21 +19,32 @@ export function setupApp(app: NestExpressApplication): void {
     request.id = randomUUID();
     response.setHeader('X-Request-Id', request.id);
     if (
-      ['/api/v1/auth', '/api/v1/users', '/api/v1/companies', '/api/v1/crm'].some((prefix) =>
-        request.path.startsWith(prefix),
-      )
+      [
+        '/api/v1/auth',
+        '/api/v1/users',
+        '/api/v1/companies',
+        '/api/v1/crm',
+        '/api/v1/workspaces',
+        '/api/v1/public-chat',
+      ].some((prefix) => request.path.startsWith(prefix))
     )
       response.setHeader('Cache-Control', 'no-store');
     next();
   });
   app.use(helmet());
+  app.use(
+    '/api/v1/workspaces/:workspaceId/bots/:botId/avatars',
+    raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '2mb' }),
+  );
+  app.use('/api/v1/workspaces/:workspaceId/bots/:botId/sources', json({ limit: '128kb' }));
+  app.use('/api/v1/workspaces', json({ limit: '48kb' }));
   app.use(json({ limit: '16kb' }));
   app.use(urlencoded({ extended: false, limit: '16kb' }));
   app.enableCors({
     origin: [...config.security.corsOrigins],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Upload-Token'],
     exposedHeaders: ['X-Request-Id'],
     maxAge: 600,
   });

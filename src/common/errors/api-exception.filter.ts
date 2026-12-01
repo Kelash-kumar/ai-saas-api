@@ -19,7 +19,7 @@ export interface ApiError {
 @Catch()
 @Injectable()
 export class ApiExceptionFilter implements ExceptionFilter {
-  constructor(private readonly logger: AppLogger) { }
+  constructor(private readonly logger: AppLogger) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     exception = mapDatabaseError(exception);
@@ -35,6 +35,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     let message = STATUS_CODES[status] ?? 'Request failed';
     let errors: string[] = [];
     let code: string | undefined;
+    let retryAfter = 60;
 
     if (status >= 500) {
       message = 'Internal server error';
@@ -49,11 +50,21 @@ export class ApiExceptionFilter implements ExceptionFilter {
           errors = payload.message.filter((value): value is string => typeof value === 'string');
         }
         if ('code' in payload && typeof payload.code === 'string') code = payload.code;
+        if (
+          'retryAfter' in payload &&
+          typeof payload.retryAfter === 'number' &&
+          Number.isSafeInteger(payload.retryAfter) &&
+          payload.retryAfter > 0 &&
+          payload.retryAfter <= 3600
+        )
+          retryAfter = payload.retryAfter;
       }
     }
     // Nest's default 404 message includes the original URL, including query tokens.
     if (status === 404) message = 'Resource not found';
     if (response.headersSent) return;
+    if (status === 429 && !response.getHeader('Retry-After'))
+      response.setHeader('Retry-After', String(retryAfter));
     response.status(status).json({
       success: false,
       statusCode: status,

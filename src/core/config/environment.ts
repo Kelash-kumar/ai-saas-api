@@ -1,6 +1,14 @@
 import Joi from 'joi';
 
 export interface Environment {
+  AI_PROVIDER_ENCRYPTION_KEY: string;
+  OPENAI_API_KEY: string;
+  ANTHROPIC_API_KEY: string;
+  ANTHROPIC_WORKSPACE_ID: string;
+  GEMINI_API_KEY: string;
+  DEEPSEEK_API_KEY: string;
+  GROQ_API_KEY: string;
+  MISTRAL_API_KEY: string;
   NODE_ENV: 'development' | 'test' | 'production';
   HOST: string;
   PORT: number;
@@ -48,6 +56,18 @@ export interface Environment {
 }
 
 const schema = Joi.object<Environment>({
+  AI_PROVIDER_ENCRYPTION_KEY: Joi.string().base64().length(44).allow('').default(''),
+  OPENAI_API_KEY: Joi.string().trim().max(512).allow('').default(''),
+  ANTHROPIC_API_KEY: Joi.string().trim().max(512).allow('').default(''),
+  ANTHROPIC_WORKSPACE_ID: Joi.string()
+    .trim()
+    .pattern(/^wrkspc_[a-zA-Z0-9]+$/)
+    .allow('')
+    .default(''),
+  GEMINI_API_KEY: Joi.string().trim().max(512).allow('').default(''),
+  DEEPSEEK_API_KEY: Joi.string().trim().max(512).allow('').default(''),
+  GROQ_API_KEY: Joi.string().trim().max(512).allow('').default(''),
+  MISTRAL_API_KEY: Joi.string().trim().max(512).allow('').default(''),
   NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
   HOST: Joi.string().hostname().default('127.0.0.1'),
   PORT: Joi.number().integer().min(1).max(65535).default(3000),
@@ -160,6 +180,16 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
     throw new Error('SMTP credentials must be supplied together');
   if (env.MAIL_LEASE_MS < env.MAIL_TIMEOUT_MS * 4 + 1000)
     throw new Error('MAIL_LEASE_MS must exceed the delivery timeout budget');
+  if (
+    env.AI_PROVIDER_ENCRYPTION_KEY &&
+    (Buffer.from(env.AI_PROVIDER_ENCRYPTION_KEY, 'base64').length !== 32 ||
+      Buffer.from(env.AI_PROVIDER_ENCRYPTION_KEY, 'base64').toString('base64') !==
+        env.AI_PROVIDER_ENCRYPTION_KEY ||
+      [env.AUTH_JWT_KEY, env.AUTH_CSRF_KEY, env.AUTH_OUTBOX_KEY].includes(
+        env.AI_PROVIDER_ENCRYPTION_KEY,
+      ))
+  )
+    throw new Error('Provider encryption key must be a distinct base64-encoded 32-byte key');
   const keys = [env.AUTH_JWT_KEY, env.AUTH_CSRF_KEY, env.AUTH_OUTBOX_KEY];
   if (
     keys.some(

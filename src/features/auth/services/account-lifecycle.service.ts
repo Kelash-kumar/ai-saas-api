@@ -28,6 +28,14 @@ export class AccountLifecycleService {
       const user = await repository.lockUser(principal.userId);
       if (!(await this.confirmation.accept(repository, principal, user, proof)) || !user)
         return false;
+      const owned = await scope.manager.query<Array<{ id: string }>>(
+        'SELECT id FROM workspaces WHERE owner_id=$1 LIMIT 1',
+        [principal.userId],
+      );
+      if (owned.length)
+        throw new BadRequestException(
+          'Transfer or delete your workspaces before deactivating your account.',
+        );
       const at = new Date();
       await repository.setStatus(user.id, 'inactive', 'self');
       await repository.invalidateRecovery(user.id, at);
