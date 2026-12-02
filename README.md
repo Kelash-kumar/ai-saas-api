@@ -73,6 +73,10 @@ to install the exact lockfile; explicit application commands such as `npm run bu
 still run. Review any required native-package install script before explicitly
 enabling it for that package. Keep `.env` and `.local` out of Git.
 
+`npm run security:check` checks for the observed startup injection and runs its
+regression tests. Build, start and development startup also run the static check
+before loading app tooling. This guard is not a general malware scanner.
+
 The December 2026 security cleanup removed the unauthorized `init` startup hook
 and updated `cross-spawn` to 7.1.2 for
 [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).

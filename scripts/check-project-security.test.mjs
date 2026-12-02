@@ -8,12 +8,12 @@ import { inspectProject } from './check-project-security.mjs';
 async function fixture(work) {
   const parent = resolve(tmpdir());
   const root = await mkdtemp(join(parent, 'saas-security-regression-'));
+  if (dirname(root) !== parent || !basename(root).startsWith('saas-security-regression-'))
+    throw new Error('Invalid test cleanup path');
   try {
     await writeFile(join(root, 'package.json'), '{"scripts":{"build":"next build"}}');
     await work(root);
   } finally {
-    if (dirname(root) !== parent || !basename(root).startsWith('saas-security-regression-'))
-      throw new Error('Invalid test cleanup path');
     await rm(root, { recursive: true, force: true });
   }
 }
